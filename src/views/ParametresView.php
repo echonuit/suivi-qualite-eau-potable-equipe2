@@ -39,6 +39,9 @@ final class ParametresView
 
         $parametresNonSelectionnes = [];
 
+        $url = (empty($_SERVER['HTTPS']) ? 'http' : 'https') . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
+
+
         foreach ($parametres as $parametre) {
             $code = $parametre['code_param_sandre'];
 
@@ -67,6 +70,9 @@ final class ParametresView
             </p>
         <?php endif; ?>
         <br><br>
+
+        <!-- Bouton pour copier le lien dans le press-papier -->
+        <button id="copierURL"> Cliquez ici pour copier le lien à partager</button>
 
         <!-- Affichage partie parametres -->
         <div class="parametres-layout">
@@ -166,6 +172,7 @@ final class ParametresView
         </div>
 
     <script src="/js/rechercheParametres.js" defer></script>
+    <script src="/js/copierURL.js" defer></script>
 
     <?php
     return (new Layout("Parametres", "Page d'affichage des parametres", (string) ob_get_clean(), ["graphique"]))->afficher();
