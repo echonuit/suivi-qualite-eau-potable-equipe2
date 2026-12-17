@@ -9,16 +9,21 @@ use EauPotable\views\ReseauView;
 
 final class ReseauController
 {
+    private ReseauModel $reseauModele;
+    private ReseauView $reseauVue;
+
+    public function __construct(){
+        $this->reseauModele = new ReseauModel();
+        $this->reseauVue = new ReseauView();
+    }
+
     /**
      * @param array<string, mixed> $requete
      * @return string
      */
     public function executer(array $requete): string
     {
-        $modele = new ReseauModel();
-        $vue = new ReseauView();
-
-        $communes = $modele->getToutesLesCommunes();
+        $communes = $this->reseauModele->getToutesLesCommunes();
 
         $selectionCommune = trim((string) ($requete['commune'] ?? ''));
         $communeSelectionnee = null;
@@ -32,14 +37,14 @@ final class ReseauController
 
         // si l'utilisateur n'a pas sélectionné la commune : on affiche le choix des communes
         if ($communeSelectionnee === null) {
-            return $vue->afficherRechercheCommune($communes);
+            return $this->reseauVue->afficherRechercheCommune($communes);
         }
 
-        $reseaux = $modele->getReseauxLieesAuCommune($communeSelectionnee['insee']);
+        $reseaux = $this->reseauModele->getReseauxLieesAuCommune($communeSelectionnee['insee']);
 
         // si aucun réseau est lié à la commune sélectionnée
         if (empty($reseaux)) { //$reseaux === []
-            return $vue->afficherAucunReseau($communeSelectionnee);
+            return $this->reseauVue->afficherAucunReseau($communeSelectionnee);
         }
 
         // on récupère le réseau sélectionné par l'utilisateur
@@ -52,7 +57,7 @@ final class ReseauController
         } else { //si plusieurs reseaux disponibles pour la commune selectionee
 
             if ($selectionReseau === '') {
-                return $vue->afficherOptionsReseaux($communeSelectionnee, $reseaux);
+                return $this->reseauVue->afficherOptionsReseaux($communeSelectionnee, $reseaux);
             }
 
             // valider que le reseau selectioné correspond à la commune souhaitée
@@ -65,7 +70,7 @@ final class ReseauController
 
             // si reseau pas encore selectionné ou pas valide: on affiche le choix de réseau
             if ($reseauSelectionne === null) {
-                return $vue->afficherOptionsReseaux($communeSelectionnee, $reseaux);
+                return $this->reseauVue->afficherOptionsReseaux($communeSelectionnee, $reseaux);
             }
         }
 

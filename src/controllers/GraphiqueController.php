@@ -6,11 +6,18 @@ namespace EauPotable\controllers;
 
 use DateTimeImmutable;
 use EauPotable\models\GraphiqueModel;
-use EauPotable\models\ReseauModel;
 use EauPotable\views\GraphiqueView;
 
 final class GraphiqueController
 {
+    private GraphiqueModel $graphiqueModele;
+    private GraphiqueView $graphiqueView;
+
+    public function __construct(){
+        $this->graphiqueView = new GraphiqueView();
+        $this->graphiqueModele = new GraphiqueModel();
+    }
+    
     public function executer(array $requete, string $codeParam): string
     {
         /**
@@ -20,33 +27,24 @@ final class GraphiqueController
         $codeReseau = $requete['reseau'] ?? '';
         $codeCommune = $requete['commune'] ?? '';
 
-        $reseauModele = new ReseauModel();
-        $graphiqueModele = new GraphiqueModel();
-        $derniereDate = $graphiqueModele->getDateDernierePrelevement($codeReseau);
-        $commune = $reseauModele->getCommuneParCodeInsee($codeCommune) ?? [];
-        $reseaux = $reseauModele->getReseauxLieesAuCommune($codeCommune);
-        $reseauSelectionne = [];
-        foreach ($reseaux as $r) {
-            if ($r['code_reseau'] === $codeReseau) {
-                $reseauSelectionne = $r;
-                break;
-            }
-        }
+        
+        $derniereDate = $this->graphiqueModele->getDateDernierePrelevement($codeReseau);
+
         if ($derniereDate === null) {
-            return (new GraphiqueView())->afficher([], 0);
+            return $this->graphiqueView->afficher([], 0);
         }
 
         $fin = new DateTimeImmutable($derniereDate);
         $debut = $fin->modify('-12 months');
 
-        $mesures = $graphiqueModele->getMesures(
+        $mesures = $this->graphiqueModele->getMesures(
             $codeReseau,
             $codeParam,
             $debut->format('Y-m-d'),
             $fin->format('Y-m-d'),
         );
 
-        return (new GraphiqueView())->afficher($mesures, $graphiqueModele->getLimite($codeParam));
+        return (new GraphiqueView())->afficher($mesures, $this->graphiqueModele->getLimite($codeParam));
     }
 
 }
