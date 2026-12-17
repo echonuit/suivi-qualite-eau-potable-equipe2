@@ -11,7 +11,7 @@ use EauPotable\views\GraphiqueView;
 
 final class GraphiqueController
 {
-    public function executer(array $requete): string
+    public function executer(array $requete, string $codeParam): string
     {
         /**
      * @param array<string, mixed> $requete
@@ -41,12 +41,12 @@ final class GraphiqueController
 
         $mesures = $graphiqueModele->getMesures(
             $codeReseau,
-            "1340",
+            $codeParam,
             $debut->format('Y-m-d'),
             $fin->format('Y-m-d'),
         );
 
-        return (new GraphiqueView())->afficher($mesures, $graphiqueModele->getLimite("1340"));
+        return (new GraphiqueView())->afficher($mesures, $graphiqueModele->getLimite($codeParam));
     }
 
 }

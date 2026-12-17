@@ -73,20 +73,34 @@ final class ParametresController
 
 
         // On récupère les codes passés en paramètres par l'utilisateur, qui se retrouve donc dans l'URL
-        $parametresSelectionnes = $requete['parametres'] ?? [];
+        $codesParametresSelectionnes = $requete['parametres'] ?? [];
 
         // On convertis les codes en array si ils ne le sont pas déjà
-        if (is_string($parametresSelectionnes)) { // format d'url parametres=1340,1302...
-            $parametresSelectionnes = $parametresSelectionnes === '' ? [] : explode(',', $parametresSelectionnes);
+        if (is_string($codesParametresSelectionnes)) { // format d'url parametres=1340,1302...
+            $codesParametresSelectionnes = $codesParametresSelectionnes === '' ? [] : explode(',', $codesParametresSelectionnes);
         }
 
 
         // Si le paramètre n'est pas disponible pour le réseau, on l'enlève
-        $parametresSelectionnes = array_values(
-            array_intersect($parametresSelectionnes, array_column($parametresDisponibles, 'code_param_sandre'))
+        $codesParametresSelectionnes = array_values(
+            array_intersect($codesParametresSelectionnes, array_column($parametresDisponibles, 'code_param_sandre'))
         );
 
+        // On crée la liste paramètresSelectionnes qui contient la liste des paramètres (pas que les codes, mais le couple libellé/code)
+        $parametresSelectionnes = [];
+        foreach ($parametresDisponibles as $parametre) {
+            if(in_array($parametre['code_param_sandre'],$codesParametresSelectionnes)){
+                array_push($parametresSelectionnes,$parametre);
+            }
+        }
 
-        return $parametresVue-> afficher($communeSelectionnee, $reseauSelectionne, $parametresDisponibles, $parametresSelectionnes, $nombreMesures, $derniereMesure) . $graphiqueController->executer($requete);
+
+        // On construit pour chaque paramètre le graphique à afficher
+        $graphiques = [];
+        foreach ($parametresSelectionnes as $parametreSelectionne){
+            $graphiques[$parametreSelectionne['code_param_sandre']] = $graphiqueController->executer($requete,(string) $parametreSelectionne['code_param_sandre']);
+        }
+
+        return $parametresVue-> afficher($communeSelectionnee, $reseauSelectionne, $parametresDisponibles, $parametresSelectionnes, $nombreMesures, $derniereMesure, $graphiques);
     }
 }
