@@ -10,25 +10,31 @@ use EauPotable\views\ParametresView;
 
 final class ParametresController
 {
+    private ParametresModel $parametresModel;
+    private ReseauModel $reseauModel;
+    private ParametresView $parametresVue;
+    private GraphiqueController $graphiqueController;
+
+    public function __construct(){
+        $this->parametresModel = new ParametresModel();
+        $this->reseauModel = new ReseauModel();
+        $this->parametresVue = new ParametresView();
+        $this->graphiqueController = new GraphiqueController();
+    }
+
+
     /**
     * @param array<string, mixed> $requete
     * @return string
     */
     public function executer(array $requete): string
     {
-
-        $parametresModele = new ParametresModel();
-        $reseauModele = new ReseauModel();
-        $parametresVue = new ParametresView();
-        $graphiqueController = new GraphiqueController();
-
-
         // on récupère le parametre recherché et le réseau et commune sélectionnés par l'utilisateur dans l'url
         $codeCommuneSelection = trim((string) ($requete['commune'] ?? ''));
         $codeReseauSelection = trim((string) ($requete['reseau'] ?? ''));
 
-        $derniereMesure = $parametresModele->getDerniereMesureLieeAuReseau($codeReseauSelection);
-        $nombreMesures = $parametresModele->getNombreDesMesuresLieesAuReseau($codeReseauSelection);
+        $derniereMesure = $this->parametresModel->getDerniereMesureLieeAuReseau($codeReseauSelection);
+        $nombreMesures = $this->parametresModel->getNombreDesMesuresLieesAuReseau($codeReseauSelection);
 
         // Si aucun réseau / commune sélectionné.e : Erreur 400
         if ($codeReseauSelection === '' || $codeCommuneSelection === '') {
@@ -37,7 +43,7 @@ final class ParametresController
         }
 
         // Si le code est incorect (n'est lié à aucune commune dans la BD) : Erreur 404 not found
-        $communeSelectionnee = $reseauModele->getCommuneParCodeInsee($codeCommuneSelection);
+        $communeSelectionnee = $this->reseauModel->getCommuneParCodeInsee($codeCommuneSelection);
 
         if ($communeSelectionnee === null) {
             http_response_code(404);
@@ -45,7 +51,7 @@ final class ParametresController
         }
 
         // On récupère la liste des réseaux liés à la commune
-        $reseaux = $reseauModele->getReseauxLieesAuCommune($codeCommuneSelection);
+        $reseaux = $this->reseauModel->getReseauxLieesAuCommune($codeCommuneSelection);
 
         $reseauSelectionne = null;
 
@@ -64,11 +70,11 @@ final class ParametresController
         }
 
         // On récupère la liste des paramètres disponibles sur le réseaux
-        $parametresDisponibles = $parametresModele->getParametresLiesAuReseau($codeReseauSelection);
+        $parametresDisponibles = $this->parametresModel->getParametresLiesAuReseau($codeReseauSelection);
 
         // Si aucun paramètre n'est disponible, càd aucun prélèvement suivant les critères donnés, on l'indique à l'utilisateur
         if (empty($parametresDisponibles)) { 
-            return $parametresVue->afficherAucunParametre($reseauSelectionne);
+            return $this->parametresVue->afficherAucunParametre($reseauSelectionne);
         }
 
 
@@ -98,9 +104,9 @@ final class ParametresController
         // On construit pour chaque paramètre le graphique à afficher
         $graphiques = [];
         foreach ($parametresSelectionnes as $parametreSelectionne){
-            $graphiques[$parametreSelectionne['code_param_sandre']] = $graphiqueController->executer($requete,(string) $parametreSelectionne['code_param_sandre']);
+            $graphiques[$parametreSelectionne['code_param_sandre']] = $this->graphiqueController->executer($requete,(string) $parametreSelectionne['code_param_sandre']);
         }
 
-        return $parametresVue-> afficher($communeSelectionnee, $reseauSelectionne, $parametresDisponibles, $parametresSelectionnes, $nombreMesures, $derniereMesure, $graphiques);
+        return $this->parametresVue-> afficher($communeSelectionnee, $reseauSelectionne, $parametresDisponibles, $parametresSelectionnes, $nombreMesures, $derniereMesure, $graphiques);
     }
 }

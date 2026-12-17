@@ -8,9 +8,14 @@ use EauPotable\views\AccueilView;
 
 final class AccueilController
 {
+    private AccueilView $accueilVue;
+
+    public function __construct(){
+        $this->accueilVue = new AccueilView();
+    }
+
     public function executer(): string
     {
-        $vue = new AccueilView();
-        return $vue->executer();
+        return $this->accueilVue->executer();
     }
 }
