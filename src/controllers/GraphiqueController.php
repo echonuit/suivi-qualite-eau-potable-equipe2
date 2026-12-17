@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace EauPotable\controllers;
 
 use DateTimeImmutable;
-use EauPotable\models\GraphiqueModel;
+use EauPotable\models\MesuresModel;
 use EauPotable\views\GraphiqueView;
 
 final class GraphiqueController
 {
-    private GraphiqueModel $graphiqueModele;
+    private MesuresModel $mesuresModel;
     private GraphiqueView $graphiqueView;
 
     public function __construct(){
         $this->graphiqueView = new GraphiqueView();
-        $this->graphiqueModele = new GraphiqueModel();
+        $this->mesuresModel = new MesuresModel();
     }
     
     public function executer(array $requete, string $codeParam): string
@@ -25,10 +25,9 @@ final class GraphiqueController
      * @return string
      */
         $codeReseau = $requete['reseau'] ?? '';
-        $codeCommune = $requete['commune'] ?? '';
 
         
-        $derniereDate = $this->graphiqueModele->getDateDernierePrelevement($codeReseau);
+        $derniereDate = $this->mesuresModel->getDateDernierePrelevement($codeReseau);
 
         if ($derniereDate === null) {
             return $this->graphiqueView->afficher([], 0);
@@ -37,14 +36,14 @@ final class GraphiqueController
         $fin = new DateTimeImmutable($derniereDate);
         $debut = $fin->modify('-12 months');
 
-        $mesures = $this->graphiqueModele->getMesures(
+        $mesures = $this->mesuresModel->getMesures(
             $codeReseau,
             $codeParam,
             $debut->format('Y-m-d'),
             $fin->format('Y-m-d'),
         );
 
-        return (new GraphiqueView())->afficher($mesures, $this->graphiqueModele->getLimite($codeParam));
+        return (new GraphiqueView())->afficher($mesures, $this->mesuresModel->getLimite($codeParam));
     }
 
 }
