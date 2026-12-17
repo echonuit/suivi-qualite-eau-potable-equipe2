@@ -25,21 +25,21 @@ final class ParametresView
     //  * @return string
     //  *
     //  */
-    public function afficherParametres(
+    public function afficher(
         array $communeSelectionnee,
         array $reseau,
         array $parametres,
         array $parametresSelectionnes,
         int $nombreMesures,
         ?string $derniereMesure,
+        array $graphiques,
     ): string {
 
         // On evite d'afficher les suggestions de parametres deja selectionnes par l'utilisateur
-        $codesSelectionnes = array_fill_keys($parametresSelectionnes, true);
+        $codesSelectionnes = array_fill_keys(array_column($parametresSelectionnes, 'code_param_sandre'), true);
+
 
         $parametresNonSelectionnes = [];
-
-        $url = (empty($_SERVER['HTTPS']) ? 'http' : 'https') . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 
 
         foreach ($parametres as $parametre) {
@@ -122,7 +122,7 @@ final class ParametresView
 
                         <?php endforeach; ?>
 
-                        <button type="submit">Afficher les Donnees(Graph)</button>
+                        <button type="submit"> Appliquer le filtre et afficher les données</button>
 
                         <a href="/reseau/<?= rawurlencode($reseau['code_reseau']) ?>?commune=<?= rawurlencode($communeSelectionnee['insee']) ?>">
                             Réinitialiser
@@ -144,25 +144,21 @@ final class ParametresView
             <!-- Section d'affichage de donnees: à placer à DROITE (CSS) -->
 
             <section class="resultats-parametres">
-                <!-- TODO: ajouter code HTML correspondant ou
-                 appel à private function afficherResultats()/afficherGraph() -->
-
-                 <!-- REMARQUE: Pour l'instant, ce code sert uniquement à des fins de TEST et affiche des placeholders... -->
+                
                   <h2>Données des paramètres sélectionnés</h2>
 
                     <?php if ($parametresSelectionnes === []): ?>
 
                         <p>Veuillez sélectionner au moins un paramètre.</p>
 
-                    <?php else: ?>
+                    <?php else: ?> <!-- Pour chaque paramètre on affiche son libellé et son graphique associé -->
 
-                        <?php foreach ($parametres as $parametre): ?>
+                        <?php foreach ($parametresSelectionnes as $parametre): ?>
 
-                            <?php if (isset($codesSelectionnes[$parametre['code_param_sandre']])): ?>
+                            
+                            <h3><?= $this->escape($parametre['libelle']) ?></h3>
 
-                                <h3><?= $this->escape($parametre['libelle']) ?></h3>
-
-                            <?php endif; ?>
+                            <?= $graphiques[$parametre['code_param_sandre']] ?>
 
                         <?php endforeach; ?>
 
