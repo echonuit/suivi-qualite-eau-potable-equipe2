@@ -30,11 +30,13 @@ final class ParametresController
         $derniereMesure = $parametresModele->getDerniereMesureLieeAuReseau($codeReseauSelection);
         $nombreMesures = $parametresModele->getNombreDesMesuresLieesAuReseau($codeReseauSelection);
 
+        // Si aucun réseau / commune sélectionné.e : Erreur 400
         if ($codeReseauSelection === '' || $codeCommuneSelection === '') {
             http_response_code(400);
             return 'Aucun réseau ou commune sélectionné.';
         }
 
+        // Si le code est incorect (n'est lié à aucune commune dans la BD) : Erreur 404 not found
         $communeSelectionnee = $reseauModele->getCommuneParCodeInsee($codeCommuneSelection);
 
         if ($communeSelectionnee === null) {
@@ -42,10 +44,12 @@ final class ParametresController
             return 'Commune non trouvée.';
         }
 
+        // On récupère la liste des réseaux liés à la commune
         $reseaux = $reseauModele->getReseauxLieesAuCommune($codeCommuneSelection);
 
         $reseauSelectionne = null;
 
+        // On vérifie si le réseau selectionné par l'utilisateur existe pour la commune selecetionnée...
         foreach ($reseaux as $reseau) {
             if ($reseau['code_reseau'] === $codeReseauSelection) {
                 $reseauSelectionne = $reseau;
@@ -53,49 +57,36 @@ final class ParametresController
             }
         }
 
+        // Sinon on renvoie une Erreur 404 not found
         if ($reseauSelectionne === null) {
             http_response_code(404);
             return 'Réseau non trouvé pour la commune selectionnée.';
         }
 
-        // deuxième argument possède valeur par défaut de'' (string $rechercheParam = ''), donc il reste simplement vide lors de cet appel...
-        $parametres = $parametresModele->getParametresLiesAuReseau($codeReseauSelection);
+        // On récupère la liste des paramètres disponibles sur le réseaux
+        $parametresDisponibles = $parametresModele->getParametresLiesAuReseau($codeReseauSelection);
 
-        //si aucun prélèvement est associé au réseau selectionné
-        if (empty($parametres)) { //càd $parametres === []
+        // Si aucun paramètre n'est disponible, càd aucun prélèvement suivant les critères donnés, on l'indique à l'utilisateur
+        if (empty($parametresDisponibles)) { 
             return $parametresVue->afficherAucunParametre($reseauSelectionne);
         }
 
-        $codesParamDisponibles = [];
 
-        // on vérifie que le paramètre est disponible sur le réseau,
-        // et on crée un tableau de paires clé-valeur, comme 'code' => true,
-        // pour vérifier ultérieurement avec isset().
-        foreach ($parametres as $parametre) {
-            $codesParamDisponibles[$parametre['code_param_sandre']] = true;
+        // On récupère les codes passés en paramètres par l'utilisateur, qui se retrouve donc dans l'URL
+        $parametresSelectionnes = $requete['parametres'] ?? [];
+
+        // On convertis les codes en array si ils ne le sont pas déjà
+        if (is_string($parametresSelectionnes)) { // format d'url parametres=1340,1302...
+            $parametresSelectionnes = $parametresSelectionnes === '' ? [] : explode(',', $parametresSelectionnes);
         }
 
-        $parametresLiesBruts = $requete['parametres'] ?? '';
 
-        if (is_string($parametresLiesBruts)) {
-            // format d'url parametres=1340,1302...
-            $codesSelectionnes = $parametresLiesBruts === '' ? [] : explode(',', $parametresLiesBruts);
-        } elseif (is_array($parametresLiesBruts)) {
-            $codesSelectionnes = $parametresLiesBruts;
-        } else {
-            $codesSelectionnes = [];
-        }
+        // Si le paramètre n'est pas disponible pour le réseau, on l'enlève
+        $parametresSelectionnes = array_values(
+            array_intersect($parametresSelectionnes, array_column($parametresDisponibles, 'code_param_sandre'))
+        );
 
-        $selectionDeParametres = [];
 
-        foreach ($codesSelectionnes as $codeParam) {
-            if (is_string($codeParam) && isset($codesParamDisponibles[$codeParam])) {
-                $selectionDeParametres[$codeParam] = true;
-            }
-        }
-
-        $parametresSelectionnes = array_keys($selectionDeParametres);
-
-        return $parametresVue-> afficherParametres($communeSelectionnee, $reseauSelectionne, $parametres, $parametresSelectionnes, $nombreMesures, $derniereMesure) . $graphiqueController->executer($requete);
+        return $parametresVue-> afficher($communeSelectionnee, $reseauSelectionne, $parametresDisponibles, $parametresSelectionnes, $nombreMesures, $derniereMesure) . $graphiqueController->executer($requete);
     }
 }

@@ -25,7 +25,7 @@ final class ParametresView
     //  * @return string
     //  *
     //  */
-    public function afficherParametres(
+    public function afficher(
         array $communeSelectionnee,
         array $reseau,
         array $parametres,
@@ -38,8 +38,6 @@ final class ParametresView
         $codesSelectionnes = array_fill_keys($parametresSelectionnes, true);
 
         $parametresNonSelectionnes = [];
-
-        $url = (empty($_SERVER['HTTPS']) ? 'http' : 'https') . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 
 
         foreach ($parametres as $parametre) {
