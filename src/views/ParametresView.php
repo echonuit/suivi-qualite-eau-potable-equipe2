@@ -33,6 +33,7 @@ final class ParametresView
         int $nombreMesures,
         ?string $derniereMesure,
         array $graphiques,
+        array $tableaux,
     ): string {
 
         // On evite d'afficher les suggestions de parametres deja selectionnes par l'utilisateur
@@ -159,6 +160,8 @@ final class ParametresView
                             <h3><?= $this->escape($parametre['libelle']) ?></h3>
 
                             <?= $graphiques[$parametre['code_param_sandre']] ?>
+
+                            <?= $tableaux[$parametre['code_param_sandre']] ?>
 
                         <?php endforeach; ?>
 

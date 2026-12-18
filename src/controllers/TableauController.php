@@ -7,6 +7,8 @@ namespace EauPotable\controllers;
 use EauPotable\models\MesuresModel;
 use EauPotable\views\TableauView;
 
+use DateTimeImmutable;
+
 final class TableauController
 {
     private MesuresModel $mesuresModel;
@@ -19,7 +21,27 @@ final class TableauController
     
     public function executer(array $requete, string $codeParam): string
     {
-        return $this->tableauVue->afficher([],0);
+        $codeReseau = $requete['reseau'] ?? '';
+
+        
+        $derniereDate = $this->mesuresModel->getDateDernierePrelevement($codeReseau);
+
+        if ($derniereDate === null) {
+            return $this->tableauVue->afficher([], 0);
+        }
+
+        $fin = new DateTimeImmutable($derniereDate);
+        $debut = $fin->modify('-12 months');
+
+        $mesures = $this->mesuresModel->getMesures(
+            $codeReseau,
+            $codeParam,
+            $debut->format('Y-m-d'),
+            $fin->format('Y-m-d'),
+        );
+        
+
+        return $this->tableauVue->afficher($mesures,$this->mesuresModel->getLimite($codeParam));
     }
 
 }

@@ -38,7 +38,7 @@ final class MesuresModel
     {
         $sql = "SELECT
                     TO_CHAR(p.date_prelevement, 'YYYY-MM-DD') AS date_prelevement,
-                    r.res_brut AS valeur
+                    r.res_brut AS valeur, r.unite AS unite
                 FROM schema.reseau_prelevement rp
                 JOIN schema.prelevement p ON rp.reference = p.reference
                 JOIN schema.resultat r ON r.reference = p.reference
@@ -60,6 +60,7 @@ final class MesuresModel
             static fn(array $ligne): array => [
                 'date' => (string) $ligne['date_prelevement'],
                 'valeur' => (float) $ligne['valeur'],
+                'unite' => (string) $ligne['unite'],
             ],
             $requete->fetchAll(PDO::FETCH_ASSOC),
         );
