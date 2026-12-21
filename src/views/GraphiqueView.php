@@ -8,6 +8,12 @@ use DateTimeImmutable;
 
 final class GraphiqueView
 {
+    /**
+     * Méthode principale de la vue : si le tableau de données est vide, affiche une message indiquant aucune mesure; sinon construit le graphique.
+     * @param array $mesures
+     * @param int $limite
+     * @return string
+     */
     public function afficher(array $mesures, int $limite): string
     {
         $donnees = $this->completerDate($mesures);
@@ -27,7 +33,18 @@ final class GraphiqueView
         return (string) ob_get_clean();
     }
 
-    // Si le mois n'a pas de prélèvement
+    /**
+     * Remplit le tableau de données aux dates vides avec des valeurs nulles 
+     * 
+     *  - Pourquoi faire ?
+     * 
+     * Disons qu'on a 3 mesures, une le 1er janvier , une le 2 janvier et l'autre le 31 décembre , étant donné que les points du graphique sont placés
+     * en fonction du nombre total de points, si on ne comble pas les jours vides les 3 points seraient autant espacés, ce qui reflète mal la distribution
+     * temporelle des prélèvements.
+     * Ajouter artificiellement des dates avec des valeurs nulles permet ainsi de rapprocher visuellement les prélèvements proches dans le temps.
+     * @param array $mesures
+     * @return array{date: string, valeur: mixed[]}
+     */
     private function completerDate(array $mesures): array
     {
         if ($mesures === []) {
@@ -58,7 +75,12 @@ final class GraphiqueView
         return $donnees;
     }
 
-    // Construit le graphique SVG avec les valeurs récupérées dans la base.
+    /**
+     * Construit le graphique des données (SVG)
+     * @param array $donnees
+     * @param int $limite
+     * @return string
+     */
     private function dessinerGraphique(array $donnees, int $limite): string
     {
         $largeur = 800;
@@ -162,7 +184,12 @@ final class GraphiqueView
         return (string) ob_get_clean();
     }
 
-    // Transforme 2026-01 en Jan. 2026.
+    /**
+     * Formate une date du format AAAA-MM-JJ au format JJ mois AAAA
+     * 
+     * @param string $mois
+     * @return string
+     */
     private function nomMois(string $mois): string
     {
         $date = new DateTimeImmutable($mois . '-01');

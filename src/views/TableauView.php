@@ -8,18 +8,22 @@ use DateTimeImmutable;
 
 final class TableauView
 {
+    /**
+     * Méthode principale de la vue : si le tableau de données est vide, affiche une message indiquant aucune mesure; sinon construit le tableau.
+     * @param array $mesures
+     * @param int $limite
+     * @return string
+     */
     public function afficher(array $mesures, int $limite): string
     {
-        $donnees = $this->completerDate($mesures);
 
         ob_start();
         ?>
         <section class="tableau-reseau">
-            <?php if ($donnees === [] || array_sum(array_column($donnees, 'valeur')) === 0):
-                print_r($donnees)?>
+            <?php if ($mesures === [] || array_sum(array_column($mesures, 'valeur')) === 0):?>
                 <p>Aucune mesure.</p>
             <?php else: ?>
-                <?= $this->construireTableau($donnees, $limite) ?>
+                <?= $this->construireTableau($mesures, $limite) ?>
             <?php endif; ?>
         </section>
         <?php
@@ -27,37 +31,6 @@ final class TableauView
         return (string) ob_get_clean();
     }
 
-    // Si le jour n'a pas de prélèvement
-    private function completerDate(array $mesures): array
-    {
-        if ($mesures === []) {
-            return [];
-        }
-
-        $parJour = [];
-        foreach ($mesures as $ligne) {
-            $parJour[$ligne['date']] = [$ligne['valeur'],$ligne['unite']];
-        }
-
-        $premiereDate = new DateTimeImmutable(array_key_first($parJour));
-        $derniereDate = new DateTimeImmutable(array_key_last($parJour));
-
-        $donnees = [];
-
-        while ($premiereDate <= $derniereDate) {
-            $date = $premiereDate->format('Y-m-d');
-
-            $donnees[] = [
-                'date' => $date,
-                'valeur' => $parJour[$date][0] ?? 0,
-                'unite' => $parJour[$date][1] ?? "",
-            ];
-
-            $premiereDate = $premiereDate->modify('+1 day');
-        }
-
-        return $donnees;
-    }
 
     /**
      * Construit le tableau des données.
@@ -92,7 +65,12 @@ final class TableauView
         return (string) ob_get_clean();
     }
 
-    // Transforme 2026-01 en Jan. 2026.
+    /**
+     * Formate une date du format AAAA-MM-JJ au format JJ mois AAAA
+     * 
+     * @param string $mois
+     * @return string
+     */
     private function nomMois(string $mois): string
     {
         $date = new DateTimeImmutable($mois . '-01');

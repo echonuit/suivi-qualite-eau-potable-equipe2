@@ -19,6 +19,13 @@ final class TableauController
         $this->mesuresModel = new MesuresModel();
     }
     
+    /**
+     * Récupère les données pour le tableau et appele la vue pour l'afficher.
+     * 
+     * @param array<string, mixed> $requete tableau contenant des informations sur la recherche : insee commune, code réseau ...
+     * @param string $codeParam le code paramètre sandre à rechercher
+     * @return string
+     */
     public function executer(array $requete, string $codeParam): string
     {
         $codeReseau = $requete['reseau'] ?? '';
