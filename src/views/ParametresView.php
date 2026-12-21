@@ -174,7 +174,7 @@ final class ParametresView
     <script src="/js/copierURL.js" defer></script>
 
     <?php
-    return (new Layout("Parametres", "Page d'affichage des parametres", (string) ob_get_clean(), ["graphique"]))->afficher();
+    return (new Layout("Parametres", "Page d'affichage des parametres", (string) ob_get_clean(), ["graphique","tableau"]))->afficher();
     }
 
     // /**

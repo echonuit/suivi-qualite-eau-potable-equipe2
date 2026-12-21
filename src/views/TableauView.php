@@ -79,9 +79,9 @@ final class TableauView
         foreach($donnees as $index => $ligne){
             if ($ligne['valeur'] > 0) {
                 ?><tr>
-                    <th> <?php echo $this->nomMois($ligne['date']) ?></th>
-                    <th> <?php echo $ligne['valeur'] . ' ' . $ligne['unite'] ?> </th>
-                    <th> <?php if($ligne['valeur'] >= $limite) echo "Non conforme"; else echo "Conforme" ?> </th>
+                    <td> <?php echo $this->nomMois($ligne['date']) ?></td>
+                    <td> <?php echo $ligne['valeur'] . ' ' . $ligne['unite'] ?> </td>
+                    <td> <?php if($ligne['valeur'] >= $limite) echo "Non conforme"; else echo "Conforme" ?> </td>
                 </tr>
                 <?php
             }
