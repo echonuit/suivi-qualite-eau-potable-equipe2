@@ -15,6 +15,11 @@ final class MesuresModel
         $this->pdo = Connexion::ouvrir();
     }
 
+    /**
+     * Renvoie la date du dernier prelevement pour le code réseau donné
+     * @param string $codeReseau
+     * @return string|null
+     */
     public function getDateDernierePrelevement(string $codeReseau): ?string
     {
         $sql = "SELECT MAX(p.date_prelevement)
@@ -34,11 +39,20 @@ final class MesuresModel
         return (string) $date;
     }
 
+    /**
+     * Renvoie la tableau des mesures [index => [date,valeur,unite]] pour les paramètres donnés :
+     * 
+     * @param string $codeReseau le code du réseau de distribution
+     * @param string $codeParam le code paramètre sandre
+     * @param string $debut la date de début (AAAA-MM-JJ)
+     * @param string $fin la date de fin (AAAA-MM-JJ)
+     * @return array[]
+     */
     public function getMesures(string $codeReseau, string $codeParam, string $debut, string $fin): array
     {
         $sql = "SELECT
                     TO_CHAR(p.date_prelevement, 'YYYY-MM-DD') AS date_prelevement,
-                    r.res_brut AS valeur
+                    r.res_brut AS valeur, r.unite AS unite
                 FROM schema.reseau_prelevement rp
                 JOIN schema.prelevement p ON rp.reference = p.reference
                 JOIN schema.resultat r ON r.reference = p.reference
@@ -60,12 +74,15 @@ final class MesuresModel
             static fn(array $ligne): array => [
                 'date' => (string) $ligne['date_prelevement'],
                 'valeur' => (float) $ligne['valeur'],
+                'unite' => (string) $ligne['unite'],
             ],
             $requete->fetchAll(PDO::FETCH_ASSOC),
         );
     }
 
     /**
+     * Renvoie la limite de conformité pour le code paramètre donné
+     * 
      * @param string $codeParam code paramètre sandre
      * @return int valeur du seuil à ne pas dépasser dans les prélèvements
      */

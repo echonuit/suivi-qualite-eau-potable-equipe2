@@ -33,6 +33,7 @@ final class ParametresView
         int $nombreMesures,
         ?string $derniereMesure,
         array $graphiques,
+        array $tableaux,
     ): string {
 
         // On evite d'afficher les suggestions de parametres deja selectionnes par l'utilisateur
@@ -160,6 +161,8 @@ final class ParametresView
 
                             <?= $graphiques[$parametre['code_param_sandre']] ?>
 
+                            <?= $tableaux[$parametre['code_param_sandre']] ?>
+
                         <?php endforeach; ?>
 
                     <?php endif; ?>
@@ -171,7 +174,7 @@ final class ParametresView
     <script src="/js/copierURL.js" defer></script>
 
     <?php
-    return (new Layout("Parametres", "Page d'affichage des parametres", (string) ob_get_clean(), ["graphique"]))->afficher();
+    return (new Layout("Parametres", "Page d'affichage des parametres", (string) ob_get_clean(), ["graphique","tableau"]))->afficher();
     }
 
     // /**

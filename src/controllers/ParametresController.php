@@ -14,12 +14,14 @@ final class ParametresController
     private ReseauModel $reseauModel;
     private ParametresView $parametresVue;
     private GraphiqueController $graphiqueController;
+    private TableauController $tableauController;
 
     public function __construct(){
         $this->parametresModel = new ParametresModel();
         $this->reseauModel = new ReseauModel();
         $this->parametresVue = new ParametresView();
         $this->graphiqueController = new GraphiqueController();
+        $this->tableauController = new TableauController();
     }
 
 
@@ -101,12 +103,14 @@ final class ParametresController
         }
 
 
-        // On construit pour chaque paramètre le graphique à afficher
+        // On construit pour chaque paramètre le graphique et le tableau à afficher
         $graphiques = [];
+        $tableaux = []; 
         foreach ($parametresSelectionnes as $parametreSelectionne){
             $graphiques[$parametreSelectionne['code_param_sandre']] = $this->graphiqueController->executer($requete,(string) $parametreSelectionne['code_param_sandre']);
+            $tableaux[$parametreSelectionne['code_param_sandre']] = $this->tableauController->executer($requete,(string) $parametreSelectionne['code_param_sandre']);
         }
 
-        return $this->parametresVue-> afficher($communeSelectionnee, $reseauSelectionne, $parametresDisponibles, $parametresSelectionnes, $nombreMesures, $derniereMesure, $graphiques);
+        return $this->parametresVue-> afficher($communeSelectionnee, $reseauSelectionne, $parametresDisponibles, $parametresSelectionnes, $nombreMesures, $derniereMesure, $graphiques, $tableaux);
     }
 }

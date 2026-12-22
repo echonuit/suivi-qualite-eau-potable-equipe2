@@ -18,12 +18,16 @@ final class GraphiqueController
         $this->mesuresModel = new MesuresModel();
     }
     
-    public function executer(array $requete, string $codeParam): string
-    {
-        /**
-     * @param array<string, mixed> $requete
+    /**
+     * Récupère les données pour le graphique et appele la vue pour l'afficher.
+     * 
+     * @param array<string, mixed> $requete tableau contenant des informations sur la recherche : insee commune, code réseau ...
+     * @param string $codeParam le code paramètre sandre à rechercher
      * @return string
      */
+    public function executer(array $requete, string $codeParam): string
+    {
+        
         $codeReseau = $requete['reseau'] ?? '';
 
         
