@@ -54,7 +54,7 @@ final class TableauView
                 ?><tr>
                     <td> <?php echo $this->nomMois($ligne['date']) ?></td>
                     <td> <?php echo $ligne['valeur'] . ' ' . $ligne['unite'] ?> </td>
-                    <td> <?php if($ligne['valeur'] >= $limite) echo "Non conforme"; else echo "Conforme" ?> </td>
+                    <td> <?php echo $ligne['conformite'] ?> </td>
                 </tr>
                 <?php
             }
