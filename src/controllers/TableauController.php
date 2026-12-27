@@ -29,6 +29,7 @@ final class TableauController
     public function executer(array $requete, string $codeParam): string
     {
         $codeReseau = $requete['reseau'] ?? '';
+        $codeCommune = $requete['commune'] ?? '';
 
         
         $derniereDate = $this->mesuresModel->getDateDernierePrelevement($codeReseau);
@@ -42,6 +43,7 @@ final class TableauController
 
         $mesures = $this->mesuresModel->getMesures(
             $codeReseau,
+            $codeCommune,
             $codeParam,
             $debut->format('Y-m-d'),
             $fin->format('Y-m-d'),

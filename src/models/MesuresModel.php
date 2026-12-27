@@ -48,7 +48,7 @@ final class MesuresModel
      * @param string $fin la date de fin (AAAA-MM-JJ)
      * @return array[]
      */
-    public function getMesures(string $codeReseau, string $codeParam, string $debut, string $fin): array
+    public function getMesures(string $codeReseau, string $codeCommune, string $codeParam, string $debut, string $fin): array
     {
         $sql = "SELECT
                     TO_CHAR(p.date_prelevement, 'YYYY-MM-DD') AS date_prelevement,
@@ -56,7 +56,9 @@ final class MesuresModel
                 FROM schema.reseau_prelevement rp
                 JOIN schema.prelevement p ON rp.reference = p.reference
                 JOIN schema.resultat r ON r.reference = p.reference
+                JOIN schema.commune_reseau cr ON cr.code_reseau = rp.code_reseau
                 WHERE rp.code_reseau = :code_reseau
+                  AND cr.insee = :code_commune
                   AND p.date_prelevement >= :debut
                   AND p.date_prelevement <= :fin
                   AND r.code_param_sandre = :code_param
@@ -65,6 +67,7 @@ final class MesuresModel
         $requete = $this->pdo->prepare($sql);
         $requete->execute([
             'code_reseau' => $codeReseau,
+            'code_commune' => $codeCommune,
             'debut' => $debut,
             'fin' => $fin,
             'code_param' => $codeParam,
