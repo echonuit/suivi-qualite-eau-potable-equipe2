@@ -163,6 +163,11 @@ final class ParametresView
 
                             <?= $tableaux[$parametre['code_param_sandre']] ?>
 
+                            <a class="export" href="http://hubeau.eaufrance.fr/api/v1/qualite_eau_potable/resultats_dis.csv?code_parametre=<?= $parametre['code_param_sandre']?>&code_reseau=<?= $reseau['code_reseau']?>&date_min_prelevement=2026-01-01&size=100&fields=date_prelevement%2Cconclusion_conformite_prelevement%2Cresultat_numerique%2Clibelle_unite" > 
+                            Exporter les données au format CSV </a>
+
+                        <!-- Ajouter "&code_commune=<\?= $communeSelectionnee['insee']?>" au lien (sans le \) pour filtrer par commune -->
+
                         <?php endforeach; ?>
 
                     <?php endif; ?>
@@ -174,7 +179,7 @@ final class ParametresView
     <script src="/js/copierURL.js" defer></script>
 
     <?php
-    return (new Layout("Parametres", "Page d'affichage des parametres", (string) ob_get_clean(), ["graphique","tableau"]))->afficher();
+    return (new Layout("Parametres", "Page d'affichage des parametres", (string) ob_get_clean(), ["parametres","graphique","tableau"]))->afficher();
     }
 
     // /**
