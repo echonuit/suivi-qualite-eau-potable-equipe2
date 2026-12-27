@@ -1,0 +1,9 @@
+.export{
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    border-width: 2px;
+    border-style: solid;
+    margin: 0vw 1vw 0vw 1vw;
+    padding: 1vw 1vw 1vw 1vw;
+}
